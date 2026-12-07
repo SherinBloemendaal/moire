@@ -5,9 +5,9 @@
 #   scripts/notarize.sh PATH
 #
 #   PATH            build/Moire.app, or a DMG that is already signed with the Developer ID
-#   APPLE_ID        the Apple Account that submits
-#   APPLE_PASSWORD  an app-specific password of that account
-#   APPLE_TEAM_ID   the team whose Developer ID signed PATH
+#   APPLE_API_KEY       the key ID of the team's App Store Connect API key
+#   APPLE_API_ISSUER    the issuer ID of that key
+#   APPLE_API_KEY_PATH  the key's .p8 file
 #
 # Stops with an error when Apple does not accept it, and prints Apple's log of what was wrong.
 set -euo pipefail
@@ -17,10 +17,11 @@ if [ "$#" -ne 1 ]; then
     exit 2
 fi
 target="$1"
-for name in APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+for name in APPLE_API_KEY APPLE_API_ISSUER APPLE_API_KEY_PATH; do
     [ -n "${!name:-}" ] || { echo "notarize: $name is not set" >&2; exit 1; }
 done
 [ -e "$target" ] || { echo "notarize: $target does not exist" >&2; exit 1; }
+[ -s "$APPLE_API_KEY_PATH" ] || { echo "notarize: $APPLE_API_KEY_PATH is missing or empty" >&2; exit 1; }
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -34,7 +35,7 @@ case "$target" in
     *) upload="$target" ;;
 esac
 
-credentials=(--apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID")
+credentials=(--key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER")
 result="$work/result.json"
 xcrun notarytool submit "$upload" "${credentials[@]}" --wait --output-format json > "$result"
 id="$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1])).get("id", ""))' "$result")"

@@ -29,24 +29,27 @@ jobs:
       - name: Test
         run: swift test
 
-      # With the five APPLE_ secrets, the app is signed with Vitrion's Developer ID and notarized by
-      # Apple. Without any of them it is ad-hoc signed as before; with only some, the release fails.
+      # With the six APPLE_ secrets, the app is signed with Vitrion's Developer ID and notarized by
+      # Apple with the team's App Store Connect API key: APPLE_API_KEY (its key ID), APPLE_API_ISSUER
+      # (the issuer ID) and APPLE_API_KEY_P8 (the contents of its .p8 file). Without any of them the
+      # app is ad-hoc signed as before; with only some, the release fails.
       - name: Prepare signing
         id: signing
         env:
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
         run: |
           set -euo pipefail
           missing=()
-          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_TEAM_ID APPLE_API_KEY APPLE_API_ISSUER APPLE_API_KEY_P8; do
             [ -n "${!name}" ] || missing+=("${name}")
           done
           if [ "${#missing[@]}" -gt 0 ]; then
-            if [ "${#missing[@]}" -lt 5 ]; then
+            if [ "${#missing[@]}" -lt 6 ]; then
               echo "::error::A release is signed with a Developer ID or not at all. Missing: ${missing[*]}."
               exit 1
             fi
@@ -72,7 +75,14 @@ jobs:
           intermediate="$RUNNER_TEMP/DeveloperIDG2CA.cer"
           curl --fail --silent --show-error --location --retry 3 https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer -o "$intermediate"
           echo "f16cd3c54c7f83cea4bf1a3e6a0819c8aaa8e4a1528fd144715f350643d2df3a  $intermediate" | shasum -a 256 --check --quiet
-          security import "$intermediate" -k "$keychain"
+          # A runner that already trusts this intermediate refuses a second copy; the identity check
+          # below tells whether the chain is complete.
+          if ! imported="$(security import "$intermediate" -k "$keychain" 2>&1)"; then
+            case "$imported" in
+              *"already exists"*) echo "The runner already has Apple's intermediate." ;;
+              *) echo "$imported" >&2; exit 1 ;;
+            esac
+          fi
           rm -f "$intermediate"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain" > /dev/null
           # In front of the keychains already searched, so codesign finds the identity by its name.
@@ -95,6 +105,11 @@ jobs:
             *"($APPLE_TEAM_ID)") ;;
             *) echo "::error::The certificate is not of team APPLE_TEAM_ID."; exit 1 ;;
           esac
+
+          # The key Apple notarizes with, as the file notarytool reads. Removed when the job ends.
+          ( umask 077; printf '%s\n' "$APPLE_API_KEY_P8" > "$RUNNER_TEMP/notarization-key.p8" )
+          xcrun notarytool history --key "$RUNNER_TEMP/notarization-key.p8" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER" > /dev/null \
+            || { echo "::error::Apple does not accept the notarization key (APPLE_API_KEY, APPLE_API_ISSUER, APPLE_API_KEY_P8)."; exit 1; }
           echo "identity=$identity" >> "$GITHUB_OUTPUT"
           echo "notarize=true" >> "$GITHUB_OUTPUT"
 
@@ -110,9 +125,10 @@ jobs:
       - name: Notarize app
         if: steps.signing.outputs.notarize == 'true'
         env:
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY_PATH: ${{ runner.temp }}/notarization-key.p8
         run: |
           set -euo pipefail
           app="build/Moire.app"
@@ -132,18 +148,21 @@ jobs:
         if: steps.signing.outputs.notarize == 'true'
         env:
           IDENTITY: ${{ steps.signing.outputs.identity }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY_PATH: ${{ runner.temp }}/notarization-key.p8
         run: |
           set -euo pipefail
           dmg="build/Moire-${GITHUB_REF_NAME#v}.dmg"
           codesign --force --timestamp --sign "$IDENTITY" "$dmg"
           scripts/notarize.sh "$dmg"
 
-      - name: Remove the signing keychain
+      - name: Remove the signing keychain and key
         if: always() && steps.signing.outputs.keychain == 'true'
-        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db"
+        run: |
+          rm -f "$RUNNER_TEMP/notarization-key.p8" "$RUNNER_TEMP/certificate.p12"
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db"
 
       - name: Package
         run: |

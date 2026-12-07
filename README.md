@@ -254,7 +254,7 @@ swift test                   # run the tests
 swift build -c release --product moire-bench && .build/release/moire-bench run --files 100000
 ```
 
-Releases are built by GitHub Actions: push a tag like `v1.2.0` and the [Release workflow](.github/workflows/release.yml) tests, builds a universal `Moire.app`, and publishes `Moire-<version>.dmg` and `Moire.zip` with `SHA256SUMS`. With the repository secrets `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_PASSWORD` and `APPLE_TEAM_ID` set, the app and the DMG are signed with a Developer ID and notarized by Apple ([scripts/notarize.sh](scripts/notarize.sh)); without them the release is ad-hoc signed. The CI workflow also runs the benchmark on every push; see [benchmarks/](benchmarks/README.md).
+Releases are built by GitHub Actions: push a tag like `v1.2.0` and the [Release workflow](.github/workflows/release.yml) tests, builds a universal `Moire.app`, and publishes `Moire-<version>.dmg` and `Moire.zip` with `SHA256SUMS`. With the repository secrets `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_TEAM_ID`, `APPLE_API_KEY`, `APPLE_API_ISSUER` and `APPLE_API_KEY_P8` (the team's App Store Connect API key) set, the app and the DMG are signed with a Developer ID and notarized by Apple ([scripts/notarize.sh](scripts/notarize.sh)); without them the release is ad-hoc signed. The CI workflow also runs the benchmark on every push; see [benchmarks/](benchmarks/README.md).
 
 <details>
 <summary><b>Project layout</b></summary>
