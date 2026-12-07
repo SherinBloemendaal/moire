@@ -3,6 +3,10 @@
 #
 #   VERSION=1.2.0   sets the version shown in Finder and About (default: the one in Resources/Info.plist)
 #   UNIVERSAL=1     builds for Apple Silicon and Intel in one app (used for releases)
+#   SIGN_IDENTITY   a Developer ID Application identity in a keychain codesign searches, such as
+#                   "Developer ID Application: Vitrion B.V. (8QWWH5Q94A)": signs every piece of code
+#                   with it, with the hardened runtime and a secure timestamp, as Apple's notary
+#                   service requires (default: "-", an ad-hoc signature)
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -37,12 +41,25 @@ if [ -n "${VERSION:-}" ]; then
 fi
 
 # Nested code is signed first, innermost first; a universal build leaves the helper without a
-# signature.
-codesign --force --sign - "$app/Contents/Helpers/moire"
+# signature. Sparkle ships ad-hoc signed, and with a Developer ID every part of the app must carry
+# the team's signature, so its helpers are signed again here.
+identity="${SIGN_IDENTITY:--}"
+sign() {
+    if [ "$identity" = "-" ]; then
+        codesign --force --sign - "$@"
+    else
+        codesign --force --timestamp --options runtime --sign "$identity" "$@"
+    fi
+}
 sparkle="$app/Contents/Frameworks/Sparkle.framework/Versions/B"
-for item in "$sparkle"/XPCServices/*.xpc "$sparkle/Autoupdate" "$sparkle/Updater.app"; do
-    codesign --force --sign - "$item"
-done
-codesign --force --sign - "$app/Contents/Frameworks/Sparkle.framework"
-codesign --force --sign - "$app"
+[ -d "$sparkle" ] || { echo "build-app: Sparkle.framework has no Versions/B; check the signing paths" >&2; exit 1; }
+sign "$app/Contents/Helpers/moire"
+sign "$sparkle/XPCServices/Installer.xpc"
+# The downloader keeps the entitlements Sparkle gave it.
+sign --preserve-metadata=entitlements "$sparkle/XPCServices/Downloader.xpc"
+sign "$sparkle/Autoupdate"
+sign "$sparkle/Updater.app"
+sign "$app/Contents/Frameworks/Sparkle.framework"
+sign "$app"
+codesign --verify --deep --strict "$app"
 echo "Built $app"
