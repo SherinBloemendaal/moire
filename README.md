@@ -57,23 +57,14 @@ The script downloads `Moire.zip` from the GitHub release, checks it against `SHA
 
 ### Download
 
-Download `Moire-<version>.dmg` from the [latest release](https://github.com/SherinBloemendaal/moire/releases/latest), open it, and drag Moire onto the Applications folder. It runs on Apple Silicon and Intel Macs with macOS 15 or later.
+Download `Moire-<version>.dmg` from the [latest release](https://github.com/SherinBloemendaal/moire/releases/latest), open it, and drag Moire onto the Applications folder. It is signed with a Developer ID and notarized by Apple, so it opens without a warning. It runs on Apple Silicon and Intel Macs with macOS 15 or later.
 
 <details>
-<summary><b>Other downloads and the first launch</b></summary>
+<summary><b>Other downloads</b></summary>
 
 <br>
 
 Every [release](https://github.com/SherinBloemendaal/moire/releases/latest) also has `Moire.zip` (the app on its own) and `SHA256SUMS`, which covers both downloads.
-
-> [!NOTE]
-> Moire is not notarized by Apple, so macOS blocks it the first time when it was downloaded with a browser. Open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. Or clear the download flag:
->
-> ```bash
-> xattr -dr com.apple.quarantine /Applications/Moire.app
-> ```
->
-> The install script does not need this: files downloaded with `curl` are not flagged.
 
 </details>
 

@@ -511,7 +511,7 @@ rm -rf "$dest"
 mv "$stage" "$dest"
 step "Installed" "$(display_path "$dest")"
 
-# The app has no Apple Developer ID signature: without the quarantine flag, Gatekeeper opens it directly.
+# Releases before 1.2.0 have no Developer ID signature: without the quarantine flag, Gatekeeper opens them directly. A notarized release opens either way.
 xattr -dr com.apple.quarantine "$dest" 2>/dev/null || true
 step "Gatekeeper" "quarantine flag removed"
 
