@@ -482,6 +482,12 @@ private struct ResultBlock: View {
                 Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 10, weight: .bold))
                 Text("Conflict \(model.conflictNumber(of: index) ?? 0) of \(model.conflictCount)")
                     .font(.system(size: 11, weight: .semibold))
+                if let lines = model.resultLines(of: index) {
+                    Text(MergeModel.lineRangeLabel(lines))
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .help("Until it is resolved, the conflict is saved with Git's markers around all three versions, so it takes these lines in the file.")
+                }
                 Spacer(minLength: 8)
                 ResolveBar(model: model, index: index, canReset: false)
             }

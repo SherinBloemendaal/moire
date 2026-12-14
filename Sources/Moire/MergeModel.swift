@@ -340,6 +340,11 @@ final class MergeModel {
     }
 
     /// The position of a conflict among all conflicts, counting from 1.
+    /// "lines 6 to 12" for a range counted from 0, as the result's line numbers show it.
+    static func lineRangeLabel(_ lines: Range<Int>) -> String {
+        lines.count == 1 ? "line \(lines.lowerBound + 1)" : "lines \(lines.lowerBound + 1) to \(lines.upperBound)"
+    }
+
     func conflictNumber(of chunk: Int) -> Int? {
         merge?.conflicts.firstIndex(of: chunk).map { $0 + 1 }
     }
@@ -388,13 +393,27 @@ final class MergeModel {
         var starts: [Int] = []
         starts.reserveCapacity(merge.chunks.count)
         var line = 0
-        for (index, chunk) in merge.chunks.enumerated() {
+        for index in merge.chunks.indices {
             starts.append(line)
-            // An open conflict is saved with four marker lines around the three versions.
-            line += merge.resolvedLines(of: index, resolution: resolutions[index])?.count
-                ?? chunk.left.count + chunk.base.count + chunk.right.count + 4
+            line += resultLineCount(of: index, in: merge)
         }
         resultStarts = starts
+    }
+
+    /// How many lines a chunk takes in the saved result.
+    private func resultLineCount(of index: Int, in merge: ThreeWayMerge) -> Int {
+        if let lines = merge.resolvedLines(of: index, resolution: resolutions[index]) { return lines.count }
+        // An open conflict is saved with four marker lines around the three versions.
+        let chunk = merge.chunks[index]
+        return chunk.left.count + chunk.base.count + chunk.right.count + 4
+    }
+
+    /// The lines a chunk takes in the saved result, counted from 0. An open conflict covers its
+    /// markers and all three versions, which is why the numbers after it jump.
+    func resultLines(of index: Int) -> Range<Int>? {
+        guard let merge, resultStarts.indices.contains(index) else { return nil }
+        let start = resultStarts[index]
+        return start..<(start + resultLineCount(of: index, in: merge))
     }
 
     /// Every unchanged line on its own, so long files stay lazy, and folds around changes when

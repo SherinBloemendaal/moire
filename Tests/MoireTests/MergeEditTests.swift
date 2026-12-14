@@ -63,3 +63,33 @@ struct MergetoolExitTests {
         #expect(try String(contentsOf: output, encoding: .utf8) == "a\nR\nc\nd\n")
     }
 }
+
+struct MergeResultLinesTests {
+    @Test func `an open conflict covers its markers and all three versions in the result`() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "moire-lines-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        func file(_ name: String, _ text: String) throws -> URL {
+            let url = folder.appending(path: name)
+            try Data(text.utf8).write(to: url)
+            return url
+        }
+        let model = MergeModel()
+        model.openMergetool(base: try file("base.txt", "a\nb\nc\n"), left: try file("left.txt", "a\nL\nc\n"), right: try file("right.txt", "a\nR\nc\n"), output: folder.appending(path: "merged.txt"))
+        for _ in 0..<1000 where model.merge == nil {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        let conflict = try #require(model.merge?.conflicts.first)
+
+        // a, then <<<<<<<, L, |||||||, b, =======, R, >>>>>>>: lines 2 to 8.
+        let open = try #require(model.resultLines(of: conflict))
+        #expect(open == 1..<8)
+        #expect(MergeModel.lineRangeLabel(open) == "lines 2 to 8")
+
+        model.select(conflict)
+        model.resolveCurrent(.right)
+        let resolved = try #require(model.resultLines(of: conflict))
+        #expect(resolved == 1..<2)
+        #expect(MergeModel.lineRangeLabel(resolved) == "line 2")
+    }
+}
