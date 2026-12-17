@@ -75,13 +75,13 @@ extension DiffListController {
     private func drawAlignmentMark(in frame: NSRect) {
         Palette.flash.setFill()
         frame.fill()
-        Palette.iris.setFill()
+        Palette.accent.setFill()
         NSRect(x: frame.minX, y: 0, width: 2, height: frame.height).fill()
     }
 
     /// A link on the divider of a row whose lines were aligned by hand.
     private func drawAnchorLink(atX x: CGFloat, height: CGFloat) {
-        guard let image = DiffSymbols.image("link", size: 9, color: Palette.iris) else { return }
+        guard let image = DiffSymbols.image("link", size: 9, color: Palette.accent) else { return }
         let size = NSSize(width: image.size.width + 6, height: min(height - 2, image.size.height + 4))
         let frame = NSRect(x: x - size.width / 2, y: (height - size.height) / 2, width: size.width, height: size.height)
         Palette.pane.setFill()
@@ -126,7 +126,7 @@ extension DiffListController {
 
     private func drawLineButtons(for item: DiffDisplay.Line) {
         for button in lineButtons(for: item) {
-            guard let image = DiffSymbols.image(button.toRight ? "arrow.right" : "arrow.left", size: 9, color: Palette.iris) else { continue }
+            guard let image = DiffSymbols.image(button.toRight ? "arrow.right" : "arrow.left", size: 9, color: Palette.accent) else { continue }
             let background = NSBezierPath(roundedRect: button.frame.insetBy(dx: 1, dy: 2), xRadius: 3, yRadius: 3)
             Palette.pane.setFill()
             background.fill()
@@ -239,7 +239,7 @@ extension DiffListController {
         NSRect(x: 0, y: rect.minY, width: rect.width, height: 1).fill()
         NSRect(x: 0, y: rect.maxY - 1, width: rect.width, height: 1).fill()
 
-        let color = isHovered ? Palette.iris : Palette.gutterText
+        let color = isHovered ? Palette.accent : Palette.gutterText
         let label = NSAttributedString(string: "\(rows.count.formatted()) unchanged lines", attributes: [
             .font: NSFont.systemFont(ofSize: 11, weight: .medium),
             .foregroundColor: color,
@@ -253,11 +253,12 @@ extension DiffListController {
         label.draw(at: NSPoint(x: x + iconSize.width + 8, y: (bounds.height - labelSize.height) / 2))
     }
 
-    /// The bar along the left edge of the current change, one gradient over all its lines.
+    /// The bar along the left edge of the current change, over all its lines.
     private func drawCurrentMark(line: Int, hunkLines: Range<Int>) {
         let top = CGFloat(hunkLines.lowerBound - line) * metrics.lineHeight
         let rect = NSRect(x: 0, y: top + 1, width: 3, height: CGFloat(hunkLines.count) * metrics.lineHeight - 2)
-        NSGradient(starting: Palette.iris, ending: Palette.cyan)?.draw(in: NSBezierPath(roundedRect: rect, xRadius: 1.5, yRadius: 1.5), angle: 90)
+        Palette.accent.setFill()
+        NSBezierPath(roundedRect: rect, xRadius: 1.5, yRadius: 1.5).fill()
     }
 
     private func drawMergeButtons() {
@@ -279,7 +280,7 @@ extension DiffListController {
         NSRect(x: frame.midX - 0.5, y: frame.midY - 6, width: 1, height: 12).fill()
         for (name, x, side) in [("arrow.right", frame.minX + frame.width / 4, SideID.right), ("arrow.left", frame.minX + frame.width * 3 / 4, .left)] {
             // Copying into a read-only side is not offered; its arrow is shown faded.
-            let color = model.canEdit(side) ? Palette.iris : Palette.gutterText
+            let color = model.canEdit(side) ? Palette.accent : Palette.gutterText
             guard let image = DiffSymbols.image(name, size: 10, color: color) else { continue }
             image.draw(in: NSRect(x: x - image.size.width / 2, y: frame.midY - image.size.height / 2, width: image.size.width, height: image.size.height))
         }

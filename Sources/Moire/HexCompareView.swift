@@ -109,8 +109,8 @@ struct HexCompareView: View {
             DifferenceStepper(count: model.differenceCount, current: model.currentHunk, previous: model.goToPreviousDifference, next: model.goToNextDifference)
             Picker("Match", selection: $model.matching) {
                 Text("Automatic").tag(ByteDiff.Matching.automatic)
-                Text("By Offset").tag(ByteDiff.Matching.byOffset)
-                Text("Find Insertions").tag(ByteDiff.Matching.findInsertions)
+                Text("By offset").tag(ByteDiff.Matching.byOffset)
+                Text("Find insertions").tag(ByteDiff.Matching.findInsertions)
             }
             .fixedSize()
             .help("Automatic compares equally long files by offset and looks for inserted bytes when the sizes differ")
@@ -131,7 +131,7 @@ struct HexCompareView: View {
     private var statistics: some View {
         if let diff = model.diff {
             if diff.isIdentical {
-                Chip(text: "Identical bytes", color: Theme.iris, systemImage: "checkmark")
+                Chip(text: "Identical bytes", color: Theme.accent, systemImage: "checkmark")
             } else {
                 Chip(text: diff.hunks.count == 1 ? "1 difference" : "\(diff.hunks.count) differences", color: Theme.changed)
                 Chip(text: "\(diff.leftChangedBytes.formatted()) bytes left", color: Theme.removed)

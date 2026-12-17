@@ -492,7 +492,7 @@ final class CompareModel {
         let alert = NSAlert()
         alert.messageText = "\(url.lastPathComponent) changed on disk"
         alert.informativeText = "Another app saved this file, but the \(side.name.lowercased()) side also has changes that are not saved yet. Reload it and lose your changes, or keep your version?"
-        alert.addButton(withTitle: "Keep Mine")
+        alert.addButton(withTitle: "Keep mine")
         alert.addButton(withTitle: "Reload")
         return alert.runModal() == .alertSecondButtonReturn
     }
@@ -530,7 +530,7 @@ final class CompareModel {
     /// Copies a change over to the other side. `toRight` copies the left version to the right.
     func copy(hunk index: Int, toRight: Bool) {
         guard canEdit(toRight ? .right : .left), let diff = currentDiff(), diff.hunks.indices.contains(index) else { return }
-        perform(diff.edit(copyingHunk: index, toRight: toRight), actionName: toRight ? "Copy Change to Right" : "Copy Change to Left")
+        perform(diff.edit(copyingHunk: index, toRight: toRight), actionName: toRight ? "Copy change to right" : "Copy change to left")
         // The next change now sits where this one was.
         currentHunk = index < diff.hunks.count - 1 ? index : nil
     }
@@ -558,7 +558,7 @@ final class CompareModel {
     /// Copies one line of a change: the left version of that row goes right, or the other way.
     func copy(row index: Int, toRight: Bool) {
         guard canEdit(toRight ? .right : .left), let diff = currentDiff(), index < diff.rowCount, let edit = diff.edit(copyingRow: index, toRight: toRight) else { return }
-        perform(edit, actionName: toRight ? "Copy Line to Right" : "Copy Line to Left")
+        perform(edit, actionName: toRight ? "Copy line to right" : "Copy line to left")
     }
 
     func copyCurrentChange(toRight: Bool) {
@@ -696,7 +696,7 @@ final class CompareModel {
         }
     }
 
-    /// Folds away long runs of unchanged lines when "Only Changes" is on, keeping a few lines of
+    /// Folds away long runs of unchanged lines when "Only changes" is on, keeping a few lines of
     /// context around every change.
     private func rebuildDisplay() {
         display = diff.map { DiffDisplay(diff: $0, layout: layout, foldUnchanged: onlyChanges, expandedFolds: expandedFolds) }

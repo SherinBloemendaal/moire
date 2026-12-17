@@ -125,7 +125,7 @@ struct DocumentCompareView: View {
                 KindMessage(systemImage: "doc.richtext", title: "Comparing the text…", isWorking: true)
             }
         } bar: {
-            Chip(text: "Compared as text", color: Theme.iris, systemImage: "doc.plaintext")
+            Chip(text: "Compared as text", color: Theme.accent, systemImage: "doc.plaintext")
                 .help("Only the text is compared, read-only. Layout, fonts and images are left out, and nothing can be saved back.")
             if let statistics = text.diff?.statistics, !statistics.isIdentical {
                 Chip(text: "\(statistics.added) added", color: Theme.added)

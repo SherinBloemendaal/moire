@@ -20,7 +20,7 @@ struct ChangeMap: View {
                     let frame = markFrame(index, height: size.height, width: size.width, isCurrent: isCurrent)
                     let path = Path(roundedRect: frame, cornerRadius: 2)
                     if isCurrent {
-                        context.fill(path, with: .linearGradient(Gradient(colors: [Theme.iris, Theme.cyan]), startPoint: frame.origin, endPoint: CGPoint(x: frame.maxX, y: frame.maxY)))
+                        context.fill(path, with: .color(Theme.accent))
                     } else {
                         context.fill(path, with: .color(diff.ignoredHunks.contains(index) ? Theme.gutterText.opacity(0.5) : color(for: diff.hunks[index])))
                     }

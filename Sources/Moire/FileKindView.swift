@@ -28,9 +28,7 @@ struct KindLayout<Content: View, Bar: View>: View {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Theme.pane)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.paneBorder))
-                .padding(.horizontal, 14)
+            Divider()
             HStack(spacing: 8) { bar }
                 .font(.system(size: 12))
                 .controlSize(.small)
@@ -77,7 +75,7 @@ struct KindMessage: View {
             if isWorking {
                 ProgressView().controlSize(.regular)
             } else {
-                Image(systemName: systemImage).font(.system(size: 38)).foregroundStyle(Theme.brand)
+                Image(systemName: systemImage).font(.system(size: 38)).foregroundStyle(Theme.accent)
             }
             Text(title).font(.title3.weight(.semibold))
             if let message {
@@ -95,7 +93,7 @@ struct ViewAsPicker: View {
 
     var body: some View {
         Menu {
-            Picker("View As", selection: Binding(get: { files.current }, set: { files.chosen = $0 })) {
+            Picker("View as", selection: Binding(get: { files.current }, set: { files.chosen = $0 })) {
                 ForEach(files.available) { view in
                     Label(view.title + (view == files.automatic ? " (Automatic)" : ""), systemImage: view.systemImage).tag(view)
                 }

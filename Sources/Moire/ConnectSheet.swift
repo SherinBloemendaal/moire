@@ -1,7 +1,7 @@
 import MoireKit
 import SwiftUI
 
-/// Which side a "Connect to Server" sheet is for.
+/// Which side a "Connect to server" sheet is for.
 struct ConnectRequest: Identifiable {
     let side: SideID
     var id: String { side.name }
@@ -80,10 +80,10 @@ struct ConnectSheet: View {
             }
 
             if !recents.isEmpty {
-                Text("Recent Servers").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text("Recent servers").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 List(recents, id: \.self) { location in
                     HStack(spacing: 8) {
-                        Image(systemName: "server.rack").foregroundStyle(Theme.iris)
+                        Image(systemName: "server.rack").foregroundStyle(Theme.accent)
                         Text(location.displayName).lineLimit(1).truncationMode(.middle)
                         Spacer()
                         Button {

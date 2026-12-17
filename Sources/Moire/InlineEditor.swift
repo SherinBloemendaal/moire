@@ -45,7 +45,7 @@ final class InlineEditor: NSObject, NSTextViewDelegate {
         textView.textColor = Palette.text
         textView.defaultParagraphStyle = metrics.paragraph
         textView.typingAttributes = [.font: metrics.font, .foregroundColor: Palette.text, .paragraphStyle: metrics.paragraph]
-        textView.insertionPointColor = Palette.iris
+        textView.insertionPointColor = Palette.accent
         textView.delegate = self
 
         scrollView.documentView = textView

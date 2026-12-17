@@ -74,7 +74,7 @@ struct UpdateSettingsView: View {
                 LabeledContent("Last checked") {
                     Text(updates.lastCheck.map { $0.formatted(date: .abbreviated, time: .shortened) } ?? "Never")
                 }
-                Button("Check Now") { updates.check() }
+                Button("Check now") { updates.check() }
                     .disabled(!updates.canCheck)
             } else {
                 Text("Updates are checked only in the installed app.")

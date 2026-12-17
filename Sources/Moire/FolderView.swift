@@ -21,20 +21,15 @@ struct FolderView: View {
                     withAnimation(.spring(duration: 0.4, bounce: 0.35)) { model.swapSides() }
                 } label: {
                     Image(systemName: "arrow.left.arrow.right")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 30, height: 30)
-                        .background(Theme.brand, in: Circle())
-                        .shadow(color: Theme.iris.opacity(0.45), radius: 8, y: 2)
-                        .contentShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.bar)
                 .help("Swap the left and right folder")
                 .padding(.horizontal, 10)
                 FolderCard(model: model, side: .right) { connectRequest = ConnectRequest(side: .right) }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            Divider()
 
             Group {
                 if let tree = model.tree, model.hasBothSides {
@@ -51,10 +46,8 @@ struct FolderView: View {
                     placeholder
                 }
             }
-            .background(Theme.pane, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.paneBorder))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .padding(.horizontal, 14)
+            .background(Theme.pane)
+            Divider()
 
             statusBar
                 .glassBar()
@@ -115,12 +108,12 @@ struct FolderView: View {
                         .font(.system(size: 18, weight: .semibold, design: .rounded))
                 }
                 .padding(30)
-                .glass(in: RoundedRectangle(cornerRadius: 20), fallback: .ultraThinMaterial)
+                .glass(in: RoundedRectangle(cornerRadius: 20))
             } else {
                 VStack(spacing: 10) {
                     Image(systemName: "folder.badge.questionmark")
                         .font(.system(size: 36))
-                        .foregroundStyle(Theme.brand)
+                        .foregroundStyle(Theme.accent)
                     Text("Choose or drop two folders")
                         .font(.system(size: 20, weight: .semibold, design: .rounded))
                     Text("Moire compares every file in them, on all cores. Double-click a file to see what changed.")
@@ -130,7 +123,7 @@ struct FolderView: View {
                         .foregroundStyle(.secondary)
                 }
                 .padding(30)
-                .glass(in: RoundedRectangle(cornerRadius: 20), fallback: .ultraThinMaterial)
+                .glass(in: RoundedRectangle(cornerRadius: 20))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -147,7 +140,7 @@ struct FolderView: View {
                 Chip(text: "\(model.count(.different)) different", color: Theme.changed)
                 Chip(text: "\(model.count(.leftOnly)) left only", color: Theme.removed)
                 Chip(text: "\(model.count(.rightOnly)) right only", color: Theme.added)
-                Chip(text: "\(model.count(.identical)) identical", color: Theme.iris)
+                Chip(text: "\(model.count(.identical)) identical", color: Theme.accent)
                 if model.count(.unreadable) > 0 {
                     Chip(text: "\(model.count(.unreadable)) unreadable", color: Theme.removed, systemImage: "exclamationmark.triangle.fill")
                 }
@@ -317,10 +310,10 @@ private struct FolderCard: View {
                             if let badge = badge(location, volume) {
                                 Text(badge)
                                     .font(.system(size: 9.5, weight: .semibold))
-                                    .foregroundStyle(Theme.cyan)
+                                    .foregroundStyle(.secondary)
                                     .padding(.horizontal, 6)
                                     .padding(.vertical, 1.5)
-                                    .background(Theme.cyan.opacity(0.14), in: Capsule())
+                                    .background(.quaternary, in: Capsule())
                                     .help(archive(location) != nil
                                         ? "Unpacked into a temporary folder for this comparison, and removed again afterwards."
                                         : "Compared by size and date unless you pick another method: reading every file over the network is slow.")
@@ -341,12 +334,12 @@ private struct FolderCard: View {
             .buttonStyle(.plain)
 
             Menu {
-                Button("Choose Folder…", systemImage: "folder") { model.choose(side) }
-                Button("Connect to Server…", systemImage: "server.rack", action: connect)
+                Button("Choose folder…", systemImage: "folder") { model.choose(side) }
+                Button("Connect to server…", systemImage: "server.rack", action: connect)
                 let recents = RecentServers.load()
                 if !recents.isEmpty {
                     Divider()
-                    Section("Recent Servers") {
+                    Section("Recent servers") {
                         ForEach(recents.prefix(6), id: \.self) { recent in
                             Button(recent.displayName) { model.set(recent, on: side) }
                         }
@@ -366,13 +359,8 @@ private struct FolderCard: View {
             .help("Choose a folder, or connect to a server (SFTP, FTP, S3)")
             .padding(.trailing, 6)
         }
-        .background(Theme.pane, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(isTargeted ? AnyShapeStyle(Theme.brand) : AnyShapeStyle(Theme.paneBorder), lineWidth: isTargeted ? 2 : 1)
-        )
-        .scaleEffect(isTargeted ? 1.015 : 1)
-        .animation(.spring(duration: 0.25), value: isTargeted)
+        .background(isTargeted ? AnyShapeStyle(Theme.accent.opacity(0.12)) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 8))
+        .animation(.smooth(duration: 0.2), value: isTargeted)
         .dropDestination(for: URL.self) { urls, _ in
             guard let folder = urls.first(where: { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }) else { return false }
             model.set(folder, on: side)
@@ -442,13 +430,13 @@ struct SyncSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(items.isEmpty ? "Sync the Folders" : "Sync \(items.count == 1 ? "1 Item" : "\(items.count) Items")")
+            Text(items.isEmpty ? "Sync the folders" : "Sync \(items.count == 1 ? "1 Item" : "\(items.count) Items")")
                 .font(.title3.weight(.semibold))
 
             Picker("Direction", selection: $direction) {
-                Label("Left to Right", systemImage: "arrow.right").tag(FolderSync.Direction.leftToRight)
-                Label("Right to Left", systemImage: "arrow.left").tag(FolderSync.Direction.rightToLeft)
-                Label("Both Ways", systemImage: "arrow.left.arrow.right").tag(FolderSync.Direction.both)
+                Label("Left to right", systemImage: "arrow.right").tag(FolderSync.Direction.leftToRight)
+                Label("Right to left", systemImage: "arrow.left").tag(FolderSync.Direction.rightToLeft)
+                Label("Both ways", systemImage: "arrow.left.arrow.right").tag(FolderSync.Direction.both)
             }
             .pickerStyle(.segmented)
 
@@ -467,7 +455,7 @@ struct SyncSheet: View {
             if let plan {
                 HStack(spacing: 8) {
                     Chip(text: "\(plan.copies) to copy", color: Theme.added)
-                    Chip(text: ByteCountFormatter.string(fromByteCount: plan.bytesToCopy, countStyle: .file), color: Theme.iris)
+                    Chip(text: ByteCountFormatter.string(fromByteCount: plan.bytesToCopy, countStyle: .file), color: Theme.accent)
                     Chip(text: "\(plan.trashes) to Trash", color: Theme.removed)
                 }
                 List(Array(plan.actions.prefix(500).enumerated()), id: \.offset) { _, action in
@@ -580,7 +568,7 @@ private struct ActionRow: View {
     private var color: Color {
         switch action {
         case .copy: Theme.added
-        case .createFolder: Theme.iris
+        case .createFolder: Theme.accent
         case .trash: Theme.removed
         }
     }

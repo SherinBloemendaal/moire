@@ -11,7 +11,7 @@ final class ImageModel {
 
         var title: String {
             switch self {
-            case .sideBySide: "Side by Side"
+            case .sideBySide: "Side by side"
             case .overlay: "Overlay"
             case .swipe: "Swipe"
             case .difference: "Difference"
@@ -235,16 +235,16 @@ struct ImageCompareView: View {
         if model.isComparing {
             ProgressView().controlSize(.mini)
         } else if model.sameBytes {
-            Chip(text: "Identical files", color: Theme.iris, systemImage: "checkmark")
+            Chip(text: "Identical files", color: Theme.accent, systemImage: "checkmark")
         } else if let difference = model.difference {
             if difference.isIdentical {
-                Chip(text: "Identical pixels", color: Theme.iris, systemImage: "checkmark")
+                Chip(text: "Identical pixels", color: Theme.accent, systemImage: "checkmark")
                 Text("The files differ, but they decode to the same pixels.").foregroundStyle(.secondary).lineLimit(1)
             } else {
                 let count = difference.differingPixels(tolerance: model.tolerance)
                 let share = Double(count) / Double(max(difference.pixelCount, 1))
                 if count == 0 {
-                    Chip(text: "Same within tolerance", color: Theme.iris, systemImage: "checkmark")
+                    Chip(text: "Same within tolerance", color: Theme.accent, systemImage: "checkmark")
                 } else {
                     Chip(text: "\(count.formatted()) pixels differ", color: Theme.changed)
                     Text(share.formatted(.percent.precision(.fractionLength(0...2)))).foregroundStyle(.secondary).monospacedDigit()

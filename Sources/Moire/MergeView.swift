@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Colors of the merge: one per side, one for a change both sides made, and the conflict states.
 enum MergeTheme {
-    static let left = Theme.iris
+    static let left = Theme.violet
     static let right = Color.dynamic(light: 0x0891B2, dark: 0x22D3EE)
     static let both = Theme.changed
     static let conflict = Theme.removed
@@ -27,18 +27,18 @@ struct MergeView: View {
         VStack(spacing: 0) {
             if model.isReady {
                 header
-                    .padding(.horizontal, 14)
-                    .padding(.top, 10)
-                    .padding(.bottom, 10)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                Divider()
                 VSplitView {
-                    pane { VersionsPane(model: model) }
-                        .padding(.bottom, 5)
+                    VersionsPane(model: model)
+                        .background(Theme.pane)
                         .frame(minHeight: 140)
-                    pane { ResultPane(model: model) }
-                        .padding(.top, 5)
+                    ResultPane(model: model)
+                        .background(Theme.pane)
                         .frame(minHeight: 160)
                 }
-                .padding(.horizontal, 14)
+                Divider()
                 MergeStatusBar(model: model)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 9)
@@ -56,13 +56,6 @@ struct MergeView: View {
                 SourceCard(model: model, version: version)
             }
         }
-    }
-
-    private func pane<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        content()
-            .background(Theme.pane, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.paneBorder))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }
 
@@ -104,9 +97,9 @@ private struct SourceCard: View {
             Spacer(minLength: 4)
             if !model.isMergetool {
                 Menu {
-                    Button("Open File…", systemImage: "folder") { model.openPanel(for: version) }
+                    Button("Open file…", systemImage: "folder") { model.openPanel(for: version) }
                     if let url = source.url, !source.isMissing {
-                        Button("Reload from Disk", systemImage: "arrow.clockwise") { model.load(url, into: version) }
+                        Button("Reload from disk", systemImage: "arrow.clockwise") { model.load(url, into: version) }
                         Button("Show in Finder", systemImage: "magnifyingglass") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
                     }
                 } label: {
@@ -123,13 +116,8 @@ private struct SourceCard: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity)
-        .background(Theme.pane, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(isTargeted ? AnyShapeStyle(Theme.brand) : AnyShapeStyle(Theme.paneBorder), lineWidth: isTargeted ? 2 : 1)
-        )
-        .scaleEffect(isTargeted ? 1.015 : 1)
-        .animation(.spring(duration: 0.25), value: isTargeted)
+        .background(isTargeted ? AnyShapeStyle(Theme.accent.opacity(0.12)) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 8))
+        .animation(.smooth(duration: 0.2), value: isTargeted)
         .dropDestination(for: URL.self) { urls, _ in
             guard !model.isMergetool, let url = urls.first else { return false }
             model.load(url, into: version)
@@ -208,7 +196,7 @@ private struct VersionsBlock: View {
         .fixedSize(horizontal: false, vertical: true)
         .overlay(alignment: .leading) {
             if isCurrent {
-                Capsule().fill(Theme.brand).frame(width: 3).padding(.vertical, 1).transition(.opacity)
+                Capsule().fill(Theme.accent).frame(width: 3).padding(.vertical, 1).transition(.opacity)
             }
         }
         .contentShape(Rectangle())
@@ -311,7 +299,7 @@ private struct ResultPane: View {
                 let chunk = merge.chunks[index]
                 MergeLineCell(number: model.resultStarts[index] + offset, segments: plainSegments(merge.base[chunk.base.lowerBound + offset].text))
                     .contextMenu {
-                        Button("Edit These Lines", systemImage: "pencil") { model.beginEdit(index) }
+                        Button("Edit these lines", systemImage: "pencil") { model.beginEdit(index) }
                     }
             }
         case .block(let index):
@@ -332,10 +320,10 @@ private struct ResultHeader: View {
     var body: some View {
         HStack(spacing: 10) {
             ZStack {
-                RoundedRectangle(cornerRadius: 8).fill(Theme.brand.opacity(0.18))
+                RoundedRectangle(cornerRadius: 8).fill(Theme.accent.opacity(0.18))
                 Image(systemName: "arrow.triangle.merge")
                     .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(Theme.iris)
+                    .foregroundStyle(Theme.accent)
             }
             .frame(width: 28, height: 28)
             VStack(alignment: .leading, spacing: 1) {
@@ -355,7 +343,7 @@ private struct ResultHeader: View {
             Button {
                 model.save()
             } label: {
-                Label(model.isMergetool ? "Save Result" : "Save…", systemImage: "square.and.arrow.down").padding(.horizontal, 2)
+                Label(model.isMergetool ? "Save result" : "Save…", systemImage: "square.and.arrow.down").padding(.horizontal, 2)
             }
             .prominentButton()
             .help(model.isMergetool ? "Write the result for git (⌘S), then quit to finish" : "Save the merged result (⌘S)")
@@ -396,7 +384,7 @@ private struct ResultBlock: View {
         }
         .overlay(alignment: .leading) {
             if isCurrent {
-                Capsule().fill(Theme.brand).frame(width: 3).padding(.vertical, 1).transition(.opacity)
+                Capsule().fill(Theme.accent).frame(width: 3).padding(.vertical, 1).transition(.opacity)
             }
         }
         .contentShape(Rectangle())
@@ -570,15 +558,15 @@ private struct ResolveBar: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            button("Take Left", systemImage: "arrow.left.to.line", color: MergeTheme.left) { model.resolve(index, .left) }
+            button("Take left", systemImage: "arrow.left.to.line", color: MergeTheme.left) { model.resolve(index, .left) }
             divider
-            button("Take Right", systemImage: "arrow.right.to.line", color: MergeTheme.right) { model.resolve(index, .right) }
+            button("Take right", systemImage: "arrow.right.to.line", color: MergeTheme.right) { model.resolve(index, .right) }
             divider
             Menu {
                 Button("Left, then Right") { withAnimation(.smooth) { model.resolve(index, .leftThenRight) } }
                 Button("Right, then Left") { withAnimation(.smooth) { model.resolve(index, .rightThenLeft) } }
             } label: {
-                Label("Take Both", systemImage: "square.stack")
+                Label("Take both", systemImage: "square.stack")
                     .labelStyle(.titleAndIcon)
                     .font(.system(size: 10.5, weight: .semibold))
             } primaryAction: {
@@ -628,7 +616,7 @@ private struct ResolveBar: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(Theme.iris)
+        .foregroundStyle(Theme.accent)
         .help(help)
     }
 }
@@ -639,15 +627,15 @@ private struct ResolveMenuItems: View {
     let canReset: Bool
 
     var body: some View {
-        Button("Take Left", systemImage: "arrow.left.to.line") { model.resolve(index, .left) }
-        Button("Take Right", systemImage: "arrow.right.to.line") { model.resolve(index, .right) }
+        Button("Take left", systemImage: "arrow.left.to.line") { model.resolve(index, .left) }
+        Button("Take right", systemImage: "arrow.right.to.line") { model.resolve(index, .right) }
         Button("Take Both, Left First") { model.resolve(index, .leftThenRight) }
         Button("Take Both, Right First") { model.resolve(index, .rightThenLeft) }
-        Button("Take Base") { model.resolve(index, .base) }
+        Button("Take base") { model.resolve(index, .base) }
         Divider()
-        Button("Edit by Hand", systemImage: "pencil") { model.beginEdit(index) }
+        Button("Edit by hand", systemImage: "pencil") { model.beginEdit(index) }
         if canReset {
-            Button("Undo Choice", systemImage: "arrow.uturn.backward") { model.reset(index) }
+            Button("Undo choice", systemImage: "arrow.uturn.backward") { model.reset(index) }
         }
     }
 }
@@ -704,7 +692,7 @@ private struct MergeFoldRow: View {
                 Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .bold))
                 Text("\(count) unchanged lines").font(.system(size: 11, weight: .medium))
             }
-            .foregroundStyle(isHovered ? Theme.iris : Theme.gutterText)
+            .foregroundStyle(isHovered ? Theme.accent : Theme.gutterText)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 5)
             .background(Theme.subtleFill)
@@ -732,7 +720,7 @@ private struct MergeStatusBar: View {
                 } else {
                     Chip(text: "\(model.unresolvedCount) of \(model.conflictCount) to resolve", color: MergeTheme.conflict, systemImage: "exclamationmark")
                 }
-                Chip(text: "\(model.changeCount - model.conflictCount) merged", color: Theme.iris)
+                Chip(text: "\(model.changeCount - model.conflictCount) merged", color: Theme.accent)
             }
             if model.isComputing {
                 ProgressView().controlSize(.mini)
@@ -757,7 +745,7 @@ private struct MergeStatusBar: View {
             Toggle(isOn: $model.onlyChanges) {
                 Image(systemName: "rectangle.compress.vertical")
             }
-            .toggleStyle(.bar)
+            .toggleStyle(.button).buttonStyle(.bar)
             .help("Only show changes, with a few lines around them")
         }
         .font(.system(size: 12))
@@ -796,7 +784,7 @@ private struct MergeEmptyView: View {
                     }
                 }
                 Button { model.chooseFiles() } label: {
-                    Label("Choose Files…", systemImage: "doc.on.doc").padding(.horizontal, 6)
+                    Label("Choose files…", systemImage: "doc.on.doc").padding(.horizontal, 6)
                 }
                 .prominentButton()
                 .controlSize(.large)
@@ -806,11 +794,10 @@ private struct MergeEmptyView: View {
                     .textSelection(.enabled)
             }
             .padding(40)
-            .glass(in: RoundedRectangle(cornerRadius: 24), fallback: .ultraThinMaterial)
+            .glass(in: RoundedRectangle(cornerRadius: 24))
             .overlay {
-                if isTargeted { RoundedRectangle(cornerRadius: 24).strokeBorder(Theme.brand, lineWidth: 2) }
+                if isTargeted { RoundedRectangle(cornerRadius: 24).strokeBorder(Theme.accent, lineWidth: 2) }
             }
-            .cardShadow()
             .scaleEffect(isTargeted ? 1.03 : 1)
             .animation(.spring(duration: 0.35, bounce: 0.3), value: isTargeted)
         }

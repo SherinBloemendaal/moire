@@ -187,11 +187,11 @@ struct MergeButtonTests {
         try await Press.wait { model.merge != nil }
         let (window, host) = Press.host(MergeView(model: model), size: NSSize(width: 1240, height: 780))
         defer { window.orderOut(nil) }
-        try await Press.wait { Press.button("Take Left", in: host) != nil }
+        try await Press.wait { Press.button("Take left", in: host) != nil }
 
         #expect(model.exitStatus != 0)
-        #expect(try await Press.press("Take Left", in: host) { (model.merge?.unresolvedConflicts(model.resolutions).isEmpty) == true })
-        #expect(try await Press.press("Save Result", in: host) { !model.isDirty && model.exitStatus == 0 })
+        #expect(try await Press.press("Take left", in: host) { (model.merge?.unresolvedConflicts(model.resolutions).isEmpty) == true })
+        #expect(try await Press.press("Save result", in: host) { !model.isDirty && model.exitStatus == 0 })
         #expect(try String(contentsOf: output, encoding: .utf8) == "a\nLEFT\nc\nd\n")
         #expect(model.exitStatus == 0)
     }

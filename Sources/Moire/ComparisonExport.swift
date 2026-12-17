@@ -17,7 +17,7 @@ enum ComparisonExport {
             let alert = NSAlert()
             alert.messageText = "The patch will use LF line endings"
             alert.informativeText = "A file with old Mac line endings (CR only) is one long line to patch and git apply, so its lines are written with LF. Applying the patch gives the right text, but with LF line endings."
-            alert.addButton(withTitle: "Export Anyway")
+            alert.addButton(withTitle: "Export anyway")
             alert.addButton(withTitle: "Cancel")
             guard alert.runModal() == .alertFirstButtonReturn else { return }
         }

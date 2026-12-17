@@ -19,7 +19,7 @@ enum FileView: String, CaseIterable, Identifiable {
         case .hex: "Hex"
         case .image: "Image"
         case .table: "Table"
-        case .document: "Document Text"
+        case .document: "Document text"
         case .archive: "Archive"
         }
     }

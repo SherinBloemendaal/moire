@@ -434,17 +434,17 @@ final class DiffListController: NSObject, NSTableViewDataSource, NSTableViewDele
             let toRight = model.canEdit(.right)
             let toLeft = model.canEdit(.left)
             if toRight || toLeft {
-                if toRight { menu.addItem(MenuAction.item("Copy Change to Right", image: "arrow.right") { [model] in model.copy(hunk: hunk, toRight: true) }) }
-                if toLeft { menu.addItem(MenuAction.item("Copy Change to Left", image: "arrow.left") { [model] in model.copy(hunk: hunk, toRight: false) }) }
+                if toRight { menu.addItem(MenuAction.item("Copy change to right", image: "arrow.right") { [model] in model.copy(hunk: hunk, toRight: true) }) }
+                if toLeft { menu.addItem(MenuAction.item("Copy change to left", image: "arrow.left") { [model] in model.copy(hunk: hunk, toRight: false) }) }
                 if let row = display[line].row {
                     menu.addItem(.separator())
-                    if toRight { menu.addItem(MenuAction.item("Copy This Line to Right", image: "arrow.right.to.line") { [model] in model.copy(row: row, toRight: true) }) }
-                    if toLeft { menu.addItem(MenuAction.item("Copy This Line to Left", image: "arrow.left.to.line") { [model] in model.copy(row: row, toRight: false) }) }
+                    if toRight { menu.addItem(MenuAction.item("Copy this line to right", image: "arrow.right.to.line") { [model] in model.copy(row: row, toRight: true) }) }
+                    if toLeft { menu.addItem(MenuAction.item("Copy this line to left", image: "arrow.left.to.line") { [model] in model.copy(row: row, toRight: false) }) }
                 }
                 menu.addItem(.separator())
             }
-            menu.addItem(MenuAction.item("Copy Left Lines as Text") { Self.copyLines(diff.left.lines[diff.hunks[hunk].left]) })
-            menu.addItem(MenuAction.item("Copy Right Lines as Text") { Self.copyLines(diff.right.lines[diff.hunks[hunk].right]) })
+            menu.addItem(MenuAction.item("Copy left lines as text") { Self.copyLines(diff.left.lines[diff.hunks[hunk].left]) })
+            menu.addItem(MenuAction.item("Copy right lines as text") { Self.copyLines(diff.right.lines[diff.hunks[hunk].right]) })
         }
         addAlignmentItems(to: menu, line: line, at: point)
         return menu.items.isEmpty ? nil : menu
@@ -456,18 +456,18 @@ final class DiffListController: NSObject, NSTableViewDataSource, NSTableViewDele
         if !menu.items.isEmpty { menu.addItem(.separator()) }
         if case .text(let side, let number) = target(at: point, line: line) {
             let isMarked = model.alignmentMarks[side] == number
-            menu.addItem(MenuAction.item(isMarked ? "Unmark Line" : "Mark \(side.name) Line for Alignment", image: "pin") { [model] in
+            menu.addItem(MenuAction.item(isMarked ? "Unmark line" : "Mark \(side.name) Line for Alignment", image: "pin") { [model] in
                 model.toggleAlignmentMark(side: side, line: number)
             })
         }
-        menu.addItem(MenuAction.item("Align Marked Lines", image: "link", isEnabled: model.canAlign) { [model] in model.alignMarkedLines() })
+        menu.addItem(MenuAction.item("Align marked lines", image: "link", isEnabled: model.canAlign) { [model] in model.alignMarkedLines() })
         if let row = display[line].row {
             let diffRow = display.diff.row(at: row, withSegments: false)
             if let left = diffRow.left, let right = diffRow.right, let anchor = display.diff.anchors.first(where: { $0.left == left && $0.right == right }) {
-                menu.addItem(MenuAction.item("Remove This Alignment") { [model] in model.removeAlignment(anchor) })
+                menu.addItem(MenuAction.item("Remove this alignment") { [model] in model.removeAlignment(anchor) })
             }
         }
-        menu.addItem(MenuAction.item("Clear Alignments", isEnabled: !model.anchors.isEmpty || !model.alignmentMarks.isEmpty) { [model] in model.clearAlignments() })
+        menu.addItem(MenuAction.item("Clear alignments", isEnabled: !model.anchors.isEmpty || !model.alignmentMarks.isEmpty) { [model] in model.clearAlignments() })
     }
 
     private static func copyLines(_ lines: Slice<Lines>) {

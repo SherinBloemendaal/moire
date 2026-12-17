@@ -309,30 +309,30 @@ struct MoireCommands: Commands {
         // The menus exist from launch on, before any window: the one place to get this early.
         let _ = Windows.shared.provide(openWindow)
         CommandGroup(after: .appInfo) {
-            Button("Check for Updates…") { Updates.shared.check() }
+            Button("Check for updates…") { Updates.shared.check() }
                 .disabled(!Updates.shared.canCheck)
         }
         CommandGroup(replacing: .newItem) {
-            Button("New Window") { Windows.shared.newWindow() }
+            Button("New window") { Windows.shared.newWindow() }
                 .keyboardShortcut("n")
-            Button("New Tab") { Windows.shared.newTab() }
+            Button("New tab") { Windows.shared.newTab() }
                 .keyboardShortcut("t")
             Divider()
-            Button("Open Files…") {
+            Button("Open files…") {
                 state.mode = .text
                 compare.openPanel(for: nil)
             }
             .keyboardShortcut("o")
-            Button("Open Left File…") { compare.openPanel(for: .left) }
-            Button("Open Right File…") { compare.openPanel(for: .right) }
+            Button("Open left file…") { compare.openPanel(for: .left) }
+            Button("Open right file…") { compare.openPanel(for: .right) }
             Divider()
-            Button("Compare Folders…") {
+            Button("Compare folders…") {
                 state.mode = .folders
                 state.folders.choose(.left)
                 if state.folders.left != nil, state.folders.right == nil { state.folders.choose(.right) }
             }
             .keyboardShortcut("o", modifiers: [.command, .shift])
-            Button("Open Saved Comparison…") {
+            Button("Open saved comparison…") {
                 let panel = NSOpenPanel()
                 panel.allowedContentTypes = [ComparisonSession.fileType]
                 guard panel.runModal() == .OK, let url = panel.url else { return }
@@ -340,7 +340,7 @@ struct MoireCommands: Commands {
             }
             RecentSessionsMenu(state: state)
             Divider()
-            Button("Merge Files…") {
+            Button("Merge files…") {
                 state.mode = .merge
                 merge.chooseFiles()
             }
@@ -352,21 +352,21 @@ struct MoireCommands: Commands {
             }
             .keyboardShortcut("s")
             .disabled(isMerge ? merge.merge == nil : !compare.hasUnsavedChanges)
-            Button("Reload from Disk") {
+            Button("Reload from disk") {
                 if isMerge { merge.reload() } else { compare.reload() }
             }
             .keyboardShortcut("r")
             .disabled(isMerge ? !merge.isReady : !compare.hasFiles)
             Divider()
-            Button("Save Comparison As…") { state.saveSessionPanel() }
+            Button("Save comparison as…") { state.saveSessionPanel() }
                 .keyboardShortcut("s", modifiers: [.command, .shift])
                 .disabled(state.currentSession == nil)
             Divider()
-            Button("Export as Patch…") { ComparisonExport.exportPatch(compare) }
+            Button("Export as patch…") { ComparisonExport.exportPatch(compare) }
                 .disabled(!isText || !ComparisonExport.canExport(compare))
-            Button("Export as HTML Report…") { ComparisonExport.exportHTML(compare) }
+            Button("Export as HTML report…") { ComparisonExport.exportHTML(compare) }
                 .disabled(!isText || !ComparisonExport.canExport(compare))
-            Menu("Export Folder Report") {
+            Menu("Export folder report") {
                 Button("HTML…") { state.exportFolderReport(.html) }
                 Button("JSON…") { state.exportFolderReport(.json) }
                 Button("Text…") { state.exportFolderReport(.text) }
@@ -381,62 +381,62 @@ struct MoireCommands: Commands {
             Button("Find…") { compare.showSearch() }
                 .keyboardShortcut("f")
                 .disabled(!canSearch)
-            Button("Find Next") { compare.findNext() }
+            Button("Find next") { compare.findNext() }
                 .keyboardShortcut("g")
                 .disabled(!canSearch)
-            Button("Find Previous") { compare.findPrevious() }
+            Button("Find previous") { compare.findPrevious() }
                 .keyboardShortcut("g", modifiers: [.command, .shift])
                 .disabled(!canSearch)
             Divider()
-            Button("Go to Line…") { compare.isGoToLineVisible = true }
+            Button("Go to line…") { compare.isGoToLineVisible = true }
                 .keyboardShortcut("l")
                 .disabled(!canSearch)
         }
         CommandMenu("Compare") {
-            Button("Next Change") {
+            Button("Next change") {
                 if isSpecial { files.navigator?.goToNextDifference() } else { compare.goToNextChange() }
             }
             .keyboardShortcut(.downArrow, modifiers: [.command, .option])
             .disabled(!isText || changeCount == 0)
-            Button("Previous Change") {
+            Button("Previous change") {
                 if isSpecial { files.navigator?.goToPreviousDifference() } else { compare.goToPreviousChange() }
             }
             .keyboardShortcut(.upArrow, modifiers: [.command, .option])
             .disabled(!isText || changeCount == 0)
             Divider()
-            Button("Copy Change to Right") { compare.copyCurrentChange(toRight: true) }
+            Button("Copy change to right") { compare.copyCurrentChange(toRight: true) }
                 .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
                 .disabled(!isText || isSpecial || !compare.canCopyCurrentChange(toRight: true))
-            Button("Copy Change to Left") { compare.copyCurrentChange(toRight: false) }
+            Button("Copy change to left") { compare.copyCurrentChange(toRight: false) }
                 .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
                 .disabled(!isText || isSpecial || !compare.canCopyCurrentChange(toRight: false))
             Divider()
-            Button("Align Marked Lines") { compare.alignMarkedLines() }
+            Button("Align marked lines") { compare.alignMarkedLines() }
                 .disabled(!isText || !compare.canAlign)
-            Button("Clear Alignments") { compare.clearAlignments() }
+            Button("Clear alignments") { compare.clearAlignments() }
                 .disabled(!isText || (compare.anchors.isEmpty && compare.alignmentMarks.isEmpty))
             Divider()
-            Button("Swap Sides") {
+            Button("Swap sides") {
                 if isText { compare.swapSides() } else { state.folders.swapSides() }
             }
             .keyboardShortcut("x", modifiers: [.command, .shift])
             .disabled(isMerge)
-            Button(compare.isEditing ? "Show Differences" : "Edit Text") { compare.isEditing.toggle() }
+            Button(compare.isEditing ? "Show differences" : "Edit text") { compare.isEditing.toggle() }
                 .keyboardShortcut("e")
                 .disabled(!isText || compare.hasBinarySide || !files.allowsEditing)
         }
         CommandMenu("Merge") {
-            Button("Next Conflict") { merge.goToNextConflict() }
+            Button("Next conflict") { merge.goToNextConflict() }
                 .keyboardShortcut(.downArrow, modifiers: [.command, .control])
                 .disabled(!isMerge || merge.conflictCount == 0)
-            Button("Previous Conflict") { merge.goToPreviousConflict() }
+            Button("Previous conflict") { merge.goToPreviousConflict() }
                 .keyboardShortcut(.upArrow, modifiers: [.command, .control])
                 .disabled(!isMerge || merge.conflictCount == 0)
             Divider()
-            Button("Take Left") { merge.resolveCurrent(.left) }
+            Button("Take left") { merge.resolveCurrent(.left) }
                 .keyboardShortcut(.leftArrow, modifiers: [.command, .control])
                 .disabled(!canResolve)
-            Button("Take Right") { merge.resolveCurrent(.right) }
+            Button("Take right") { merge.resolveCurrent(.right) }
                 .keyboardShortcut(.rightArrow, modifiers: [.command, .control])
                 .disabled(!canResolve)
             Button("Take Both, Left First") { merge.resolveCurrent(.leftThenRight) }
@@ -445,18 +445,18 @@ struct MoireCommands: Commands {
             Button("Take Both, Right First") { merge.resolveCurrent(.rightThenLeft) }
                 .keyboardShortcut("b", modifiers: [.command, .control, .option])
                 .disabled(!canResolve)
-            Button("Take Base") { merge.resolveCurrent(.base) }
+            Button("Take base") { merge.resolveCurrent(.base) }
                 .disabled(!canResolve)
             Divider()
-            Button("Edit by Hand") { merge.beginEditCurrent() }
+            Button("Edit by hand") { merge.beginEditCurrent() }
                 .keyboardShortcut("e", modifiers: [.command, .control])
                 .disabled(!isMerge || merge.currentChunk == nil)
-            Button("Undo Choice") { merge.resetCurrent() }
+            Button("Undo choice") { merge.resetCurrent() }
                 .keyboardShortcut(.delete, modifiers: [.command, .control])
                 .disabled(!isMerge || merge.currentChunk.map { merge.resolution(of: $0) == nil } ?? true)
         }
         CommandGroup(after: .toolbar) {
-            Menu("View As") {
+            Menu("View as") {
                 ForEach(FileView.allCases) { view in
                     Toggle(view.title, isOn: Binding(get: { files.current == view }, set: { if $0 { files.chosen = view } }))
                         .disabled(!files.available.contains(view))
@@ -464,18 +464,18 @@ struct MoireCommands: Commands {
             }
             .disabled(!isText || compare.isEmpty)
             Divider()
-            Button("Side by Side") { compare.layout = .sideBySide }
+            Button("Side by side") { compare.layout = .sideBySide }
                 .keyboardShortcut("1", modifiers: [.command, .control])
             Button("Unified") { compare.layout = .unified }
                 .keyboardShortcut("2", modifiers: [.command, .control])
-            Button(compare.onlyChanges ? "Show All Lines" : "Only Show Changes") { compare.onlyChanges.toggle() }
+            Button(compare.onlyChanges ? "Show all lines" : "Only show changes") { compare.onlyChanges.toggle() }
                 .keyboardShortcut("f", modifiers: [.command, .option])
             Divider()
-            Button("Bigger Text") { compare.fontSize = min(compare.fontSize + 1, 24) }
+            Button("Bigger text") { compare.fontSize = min(compare.fontSize + 1, 24) }
                 .keyboardShortcut("+")
-            Button("Smaller Text") { compare.fontSize = max(compare.fontSize - 1, 9) }
+            Button("Smaller text") { compare.fontSize = max(compare.fontSize - 1, 9) }
                 .keyboardShortcut("-")
-            Button("Actual Size") { compare.fontSize = 12.5 }
+            Button("Actual size") { compare.fontSize = 12.5 }
                 .keyboardShortcut("0")
             Divider()
         }

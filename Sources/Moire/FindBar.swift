@@ -23,7 +23,7 @@ struct FindBar: View {
             Toggle(isOn: $model.searchCaseSensitive) {
                 Text("Aa").font(.system(size: 11, weight: .semibold))
             }
-            .toggleStyle(.bar)
+            .toggleStyle(.button).buttonStyle(.bar)
             .help(model.searchCaseSensitive ? "Upper and lower case must match" : "Upper and lower case are the same")
 
             Text(status)
@@ -83,7 +83,7 @@ struct GoToLineView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Go to Line").font(.headline)
+            Text("Go to line").font(.headline)
             Picker("Side", selection: $sideName) {
                 Text("Left").tag("left")
                 Text("Right").tag("right")

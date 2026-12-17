@@ -199,7 +199,7 @@ final class MergeModel {
             alert.messageText = unresolved == 1 ? "1 conflict is not resolved" : "\(unresolved) conflicts are not resolved"
             alert.informativeText = "They are saved with conflict markers around both versions."
                 + (isMergetool ? " git keeps the file marked as unmerged." : "")
-            alert.addButton(withTitle: "Save Anyway")
+            alert.addButton(withTitle: "Save anyway")
             alert.addButton(withTitle: "Cancel")
             guard alert.runModal() == .alertFirstButtonReturn else { return false }
         }
@@ -417,7 +417,7 @@ final class MergeModel {
     }
 
     /// Every unchanged line on its own, so long files stay lazy, and folds around changes when
-    /// "Only Changes" is on.
+    /// "Only changes" is on.
     private func rebuildItems() {
         guard let merge else {
             items = []

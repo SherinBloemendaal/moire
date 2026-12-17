@@ -31,16 +31,17 @@ extension NSColor {
 }
 
 enum Theme {
-    static let iris = Color(nsColor: NSColor(hex: 0x7C5CFF))
-    static let cyan = Color(nsColor: NSColor(hex: 0x22D3EE))
+    /// The accent color the person picked in System Settings.
+    static let accent = Color.accentColor
+    /// The colors that tell the three files of a merge apart; they mean something, so they stay fixed.
+    static let violet = Color(nsColor: NSColor(hex: 0x7C5CFF))
     static let pink = Color(nsColor: NSColor(hex: 0xF472B6))
-    static let brand = LinearGradient(colors: [iris, cyan], startPoint: .topLeading, endPoint: .bottomTrailing)
 
-    static let window = Color.dynamic(light: 0xF4F4F8, dark: 0x0C0D14)
-    static let pane = Color.dynamic(light: 0xFFFFFF, dark: 0x12131D)
-    static let paneBorder = Color.dynamic(light: 0x000000, dark: 0xFFFFFF, lightAlpha: 0.08, darkAlpha: 0.08)
-    static let gutterText = Color.dynamic(light: 0x9A9AB0, dark: 0x5E6078)
-    static let text = Color.dynamic(light: 0x1B1C2A, dark: 0xE4E5F1)
+    static let window = Color(nsColor: .windowBackgroundColor)
+    static let pane = Color(nsColor: .textBackgroundColor)
+    static let paneBorder = Color(nsColor: .separatorColor)
+    static let gutterText = Color(nsColor: .tertiaryLabelColor)
+    static let text = Color(nsColor: .labelColor)
     static let subtleFill = Color.dynamic(light: 0x000000, dark: 0xFFFFFF, lightAlpha: 0.035, darkAlpha: 0.04)
 
     static let added = Color.dynamic(light: 0x059669, dark: 0x34D399)
@@ -58,12 +59,11 @@ enum Theme {
 
 /// The same palette for the AppKit diff list, which draws its rows itself.
 enum Palette {
-    static let iris = NSColor(hex: 0x7C5CFF)
-    static let cyan = NSColor(hex: 0x22D3EE)
-    static let pane = NSColor.dynamic(light: 0xFFFFFF, dark: 0x12131D)
-    static let paneBorder = NSColor.dynamic(light: 0x000000, dark: 0xFFFFFF, lightAlpha: 0.08, darkAlpha: 0.08)
-    static let gutterText = NSColor.dynamic(light: 0x9A9AB0, dark: 0x5E6078)
-    static let text = NSColor.dynamic(light: 0x1B1C2A, dark: 0xE4E5F1)
+    static var accent: NSColor { .controlAccentColor }
+    static let pane = NSColor.textBackgroundColor
+    static let paneBorder = NSColor.separatorColor
+    static let gutterText = NSColor.tertiaryLabelColor
+    static let text = NSColor.labelColor
     static let subtleFill = NSColor.dynamic(light: 0x000000, dark: 0xFFFFFF, lightAlpha: 0.035, darkAlpha: 0.04)
     static let shadow = NSColor.dynamic(light: 0x000000, dark: 0x000000, lightAlpha: 0.15, darkAlpha: 0.5)
 
@@ -122,7 +122,7 @@ struct MoireBackground: View {
                     CGPoint(x: size.width * 0.5 - spacing * 2 + drift, y: size.height * 0.48),
                     CGPoint(x: size.width * 0.5 + spacing * 2 - drift, y: size.height * 0.52 + cos(time * 0.2) * spacing),
                 ]
-                let colors = [Theme.iris, Theme.cyan]
+                let colors = [Theme.accent, Theme.accent.opacity(0.6)]
                 for (center, color) in zip(centers, colors) {
                     var rings = Path()
                     for index in 1...ringCount {
@@ -182,127 +182,51 @@ struct Chip: View {
 }
 
 extension View {
-    /// Liquid Glass on macOS 26 and later; before that the frosted material Moire always used.
-    /// Glass is for what floats above the content (cards, bars, buttons), never for the text itself.
-    @ViewBuilder
-    func glass(in shape: some InsettableShape, tint: Color? = nil, interactive: Bool = false, fallback: Material = .regularMaterial) -> some View {
-        if #available(macOS 26, *) {
-            glassEffect(.regular.tint(tint).interactive(interactive), in: shape)
-        } else {
-            background(fallback, in: shape)
-                .overlay(shape.strokeBorder(Theme.paneBorder))
-        }
+    /// Liquid Glass, for what floats above the content (bars, banners, buttons), never for the text itself.
+    func glass(in shape: some InsettableShape, tint: Color? = nil, interactive: Bool = false) -> some View {
+        glassEffect(.regular.tint(tint).interactive(interactive), in: shape)
     }
 
-    /// A bar of controls that floats as glass on macOS 26 and later, and stays flat before that.
-    @ViewBuilder
+    /// A bar of controls that floats as glass.
     func glassBar() -> some View {
-        if #available(macOS 26, *) {
-            padding(.horizontal, 6)
-                .padding(.vertical, 3)
-                .glassEffect(.regular, in: Capsule())
-        } else {
-            self
-        }
+        padding(.horizontal, 6)
+            .padding(.vertical, 3)
+            .glassEffect(.regular, in: Capsule())
     }
 
-    /// The window's own toolbar: on macOS 26 and later its band is hidden, so the controls float
-    /// as glass over the window; before that it takes the window color.
-    @ViewBuilder
+    /// The window's own toolbar: its band is hidden, so the controls float as glass over the window.
     func windowToolbarSurface() -> some View {
-        if #available(macOS 26, *) {
-            toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
-        } else {
-            toolbarBackground(Theme.window, for: .windowToolbar)
-        }
-    }
-
-    /// The drop shadow for a floating card; glass draws its own.
-    @ViewBuilder
-    func cardShadow() -> some View {
-        if #available(macOS 26, *) {
-            self
-        } else {
-            shadow(color: .black.opacity(0.12), radius: 30, y: 10)
-        }
+        toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
     }
 }
 
-/// A small icon or text button in a bar. A borderless button takes a click on its glyph only,
-/// which for a chevron is a few points; here the whole padded square does, and it lights up
-/// under the mouse so that area can be seen.
-struct BarButtonStyle: ButtonStyle {
-    var isOn = false
-
+/// A small icon or text button in a bar: the system borderless button, with the whole padded
+/// square taking the click. A borderless button on its own takes a click on its glyph only,
+/// which for a chevron is a few points.
+struct BarButtonStyle: PrimitiveButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        BarButton(configuration: configuration, isOn: isOn)
-    }
-
-    private struct BarButton: View {
-        let configuration: Configuration
-        let isOn: Bool
-        @Environment(\.isEnabled) private var isEnabled
-        @State private var isHovered = false
-
-        var body: some View {
-            let shape = RoundedRectangle(cornerRadius: 5)
+        Button(role: configuration.role, action: configuration.trigger) {
             configuration.label
-                .foregroundStyle(isOn ? AnyShapeStyle(Theme.iris) : AnyShapeStyle(.foreground))
-                .padding(.horizontal, 4)
                 .frame(minWidth: 22, minHeight: 22)
-                .background(shape.fill(fill))
-                .contentShape(shape)
-                .opacity(isEnabled ? 1 : 0.4)
-                .onHover { isHovered = $0 }
+                .contentShape(Rectangle())
         }
-
-        private var fill: AnyShapeStyle {
-            if configuration.isPressed { return AnyShapeStyle(.primary.opacity(0.16)) }
-            if isOn { return AnyShapeStyle(Theme.iris.opacity(isHovered && isEnabled ? 0.22 : 0.15)) }
-            return AnyShapeStyle(.primary.opacity(isHovered && isEnabled ? 0.08 : 0))
-        }
+        .buttonStyle(.borderless)
     }
 }
 
-/// An on and off switch shown as a bar button, colored while it is on.
-struct BarToggleStyle: ToggleStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        Button { configuration.isOn.toggle() } label: { configuration.label }
-            .buttonStyle(BarButtonStyle(isOn: configuration.isOn))
-            .accessibilityAddTraits(configuration.isOn ? .isSelected : [])
-            .accessibilityValue(configuration.isOn ? "On" : "Off")
-    }
-}
-
-extension ButtonStyle where Self == BarButtonStyle {
+extension PrimitiveButtonStyle where Self == BarButtonStyle {
     static var bar: BarButtonStyle { BarButtonStyle() }
 }
 
-extension ToggleStyle where Self == BarToggleStyle {
-    static var bar: BarToggleStyle { BarToggleStyle() }
-}
-
 extension View {
-    /// The one main action of a view: glass tinted in the brand color on macOS 26 and later,
-    /// a filled button in the brand color before that. Only this button gets the tint; a tint on
-    /// the whole window would fill every glass button with it.
-    @ViewBuilder
+    /// The one main action of a view: prominent glass in the system accent color.
     func prominentButton() -> some View {
-        if #available(macOS 26, *) {
-            buttonStyle(.glassProminent).tint(Theme.iris)
-        } else {
-            buttonStyle(.borderedProminent).tint(Theme.iris)
-        }
+        buttonStyle(.glassProminent)
     }
 
-    /// Every other button next to the main one: plain glass, or a bordered button before macOS 26.
-    @ViewBuilder
+    /// Every other button next to the main one: plain glass.
     func secondaryButton() -> some View {
-        if #available(macOS 26, *) {
-            buttonStyle(.glass)
-        } else {
-            buttonStyle(.bordered)
-        }
+        buttonStyle(.glass)
     }
 
     /// Shows what went wrong in a banner at the top of the view until it is closed, instead of a
@@ -347,17 +271,14 @@ struct ErrorBanner: View {
         .padding(.vertical, 10)
         .frame(maxWidth: 560)
         .glass(in: RoundedRectangle(cornerRadius: 14))
-        .cardShadow()
     }
 }
 
-/// Space between two toolbar groups, so each floats in its own glass capsule on macOS 26 and later.
+/// Space between two toolbar groups, so each floats in its own glass capsule.
 struct ToolbarGap: ToolbarContent {
     var placement = ToolbarItemPlacement.primaryAction
 
     var body: some ToolbarContent {
-        if #available(macOS 26, *) {
-            ToolbarSpacer(.fixed, placement: placement)
-        }
+        ToolbarSpacer(.fixed, placement: placement)
     }
 }

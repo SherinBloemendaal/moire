@@ -16,16 +16,15 @@ struct CompareView: View {
                 }
             } else {
                 header
-                    .padding(.horizontal, 14)
-                    .padding(.top, 10)
-                    .padding(.bottom, 10)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                Divider()
                 if model.fileView.isSpecial, !model.isEditing {
                     FileKindView(model: model)
                 } else {
                     content
-                        .background(Theme.pane, in: RoundedRectangle(cornerRadius: 12))
-                        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.paneBorder))
-                        .padding(.horizontal, 14)
+                        .background(Theme.pane)
+                    Divider()
                     StatusBar(model: model)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 9)
@@ -46,14 +45,8 @@ struct CompareView: View {
                 withAnimation(.spring(duration: 0.4, bounce: 0.35)) { model.swapSides() }
             } label: {
                 Image(systemName: "arrow.left.arrow.right")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 30, height: 30)
-                    .background(Theme.brand, in: Circle())
-                    .shadow(color: Theme.iris.opacity(0.45), radius: 8, y: 2)
-                    .contentShape(Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.bar)
             .help("Swap the left and right side")
             .padding(.horizontal, 10)
             SideCard(model: model, side: .right)
@@ -68,7 +61,6 @@ struct CompareView: View {
                 Rectangle().fill(Theme.paneBorder).frame(width: 1)
                 EditorPane(model: model, side: .right)
             }
-            .clipShape(RoundedRectangle(cornerRadius: 12))
         } else if model.hasBinarySide {
             BinaryComparisonView(left: model.left, right: model.right)
         } else if let display = model.display {
@@ -79,13 +71,9 @@ struct CompareView: View {
                 VStack(spacing: 0) {
                     if model.isSearchVisible {
                         FindBar(model: model)
-                        if #unavailable(macOS 26) {
-                            Rectangle().fill(Theme.paneBorder).frame(height: 1)
-                        }
                     }
                     DiffPane(model: model, display: display)
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 12))
             }
         } else {
             ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -132,10 +120,10 @@ private struct SideCard: View {
             }
             Spacer(minLength: 4)
             Menu {
-                Button("Open File…", systemImage: "folder") { model.openPanel(for: side) }
-                Button("Paste from Clipboard", systemImage: "doc.on.clipboard") { model.pasteClipboard(into: side) }
+                Button("Open file…", systemImage: "folder") { model.openPanel(for: side) }
+                Button("Paste from clipboard", systemImage: "doc.on.clipboard") { model.pasteClipboard(into: side) }
                 if let url = value.url {
-                    Button("Reload from Disk", systemImage: "arrow.clockwise") { model.load(url, into: side) }
+                    Button("Reload from disk", systemImage: "arrow.clockwise") { model.load(url, into: side) }
                     Button("Show in Finder", systemImage: "magnifyingglass") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
                 }
                 Divider()
@@ -154,13 +142,8 @@ private struct SideCard: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
-        .background(Theme.pane, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(isTargeted ? AnyShapeStyle(Theme.brand) : AnyShapeStyle(Theme.paneBorder), lineWidth: isTargeted ? 2 : 1)
-        )
-        .scaleEffect(isTargeted ? 1.015 : 1)
-        .animation(.spring(duration: 0.25), value: isTargeted)
+        .background(isTargeted ? AnyShapeStyle(Theme.accent.opacity(0.12)) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 8))
+        .animation(.smooth(duration: 0.2), value: isTargeted)
         .dropDestination(for: URL.self) { urls, _ in
             guard let url = urls.first else { return false }
             model.load(url, into: side)
@@ -220,7 +203,7 @@ private struct StatusBar: View {
         HStack(spacing: 8) {
             if let statistics = model.diff?.statistics, !model.hasBinarySide {
                 if statistics.isIdentical {
-                    Chip(text: "Identical", color: Theme.iris, systemImage: "checkmark")
+                    Chip(text: "Identical", color: Theme.accent, systemImage: "checkmark")
                 } else {
                     Chip(text: "\(statistics.added) added", color: Theme.added)
                     Chip(text: "\(statistics.removed) removed", color: Theme.removed)
@@ -249,12 +232,12 @@ private struct StatusBar: View {
 
             Menu {
                 Picker("Whitespace", selection: $model.options.whitespace) {
-                    Text("Compare All Spaces").tag(DiffOptions.Whitespace.exact)
-                    Text("Ignore Spaces at Line Ends").tag(DiffOptions.Whitespace.ignoreLeadingAndTrailing)
-                    Text("Ignore All Spaces").tag(DiffOptions.Whitespace.ignoreAll)
+                    Text("Compare all spaces").tag(DiffOptions.Whitespace.exact)
+                    Text("Ignore spaces at line ends").tag(DiffOptions.Whitespace.ignoreLeadingAndTrailing)
+                    Text("Ignore all spaces").tag(DiffOptions.Whitespace.ignoreAll)
                 }
                 .pickerStyle(.inline)
-                Toggle("Ignore Case", isOn: $model.options.ignoreCase)
+                Toggle("Ignore case", isOn: $model.options.ignoreCase)
             } label: {
                 Label("Options", systemImage: "slider.horizontal.3")
             }
@@ -265,7 +248,7 @@ private struct StatusBar: View {
             Toggle(isOn: $model.onlyChanges) {
                 Image(systemName: "rectangle.compress.vertical")
             }
-            .toggleStyle(.bar)
+            .toggleStyle(.button).buttonStyle(.bar)
             .help("Only show changes, with a few lines around them")
 
             Picker("Layout", selection: $model.layout) {
@@ -292,7 +275,7 @@ private struct BinaryComparisonView: View {
             if let identical {
                 Image(systemName: identical ? "checkmark.seal.fill" : "doc.zipper")
                     .font(.system(size: 40))
-                    .foregroundStyle(Theme.brand)
+                    .foregroundStyle(Theme.accent)
                 Text(identical ? "The files are identical" : "The files differ")
                     .font(.title2.weight(.semibold))
             } else {
@@ -345,10 +328,10 @@ private struct IdenticalView: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Image(systemName: "checkmark.circle.fill").font(.system(size: 40)).foregroundStyle(Theme.brand)
+            Image(systemName: "checkmark.circle.fill").font(.system(size: 40)).foregroundStyle(Theme.accent)
             Text("No differences").font(.title2.weight(.semibold))
             Text("All \(lineCount) lines are the same.").foregroundStyle(.secondary)
-            Button("Show All Lines", action: showAll).buttonStyle(.link)
+            Button("Show all lines", action: showAll).buttonStyle(.link)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -374,31 +357,30 @@ private struct EmptyCompareView: View {
                 }
                 HStack(spacing: 10) {
                     Button { model.openPanel(for: nil) } label: {
-                        Label("Open Files…", systemImage: "doc.on.doc").padding(.horizontal, 6)
+                        Label("Open files…", systemImage: "doc.on.doc").padding(.horizontal, 6)
                     }
                     .prominentButton()
                     .controlSize(.large)
                     .keyboardShortcut("o")
 
                     Button { model.isEditing = true } label: {
-                        Label("Paste Text", systemImage: "text.alignleft").padding(.horizontal, 6)
+                        Label("Paste text", systemImage: "text.alignleft").padding(.horizontal, 6)
                     }
                     .secondaryButton()
                     .controlSize(.large)
 
                     Button(action: compareFolders) {
-                        Label("Compare Folders…", systemImage: "folder").padding(.horizontal, 6)
+                        Label("Compare folders…", systemImage: "folder").padding(.horizontal, 6)
                     }
                     .secondaryButton()
                     .controlSize(.large)
                 }
             }
             .padding(40)
-            .glass(in: RoundedRectangle(cornerRadius: 24), fallback: .ultraThinMaterial)
+            .glass(in: RoundedRectangle(cornerRadius: 24))
             .overlay {
-                if isTargeted { RoundedRectangle(cornerRadius: 24).strokeBorder(Theme.brand, lineWidth: 2) }
+                if isTargeted { RoundedRectangle(cornerRadius: 24).strokeBorder(Theme.accent, lineWidth: 2) }
             }
-            .cardShadow()
             .scaleEffect(isTargeted ? 1.03 : 1)
             .animation(.spring(duration: 0.35, bounce: 0.3), value: isTargeted)
         }

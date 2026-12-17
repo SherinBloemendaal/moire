@@ -11,7 +11,7 @@ final class TableModel: DifferenceNavigating {
 
         var title: String {
             switch self {
-            case .automatic: "Detect Delimiter"
+            case .automatic: "Detect delimiter"
             case .comma: "Comma"
             case .semicolon: "Semicolon"
             case .tab: "Tab"
@@ -127,7 +127,7 @@ struct TableCompareView: View {
                               previous: model.goToPreviousDifference, next: model.goToNextDifference)
             settings
             Toggle(isOn: $model.onlyChanges) { Image(systemName: "rectangle.compress.vertical") }
-                .toggleStyle(.bar)
+                .toggleStyle(.button).buttonStyle(.bar)
                 .help("Only show rows that changed")
         }
         .task(id: Reload(revision: files.revision, hasHeader: model.hasHeader, delimiter: model.delimiter, keys: model.keyNames, options: compare.options)) {
@@ -150,7 +150,7 @@ struct TableCompareView: View {
         if let diff = model.diff {
             let statistics = diff.statistics
             if statistics.isIdentical {
-                Chip(text: "Identical", color: Theme.iris, systemImage: "checkmark")
+                Chip(text: "Identical", color: Theme.accent, systemImage: "checkmark")
             } else {
                 Chip(text: "\(statistics.changed) changed", color: Theme.changed)
                 Chip(text: "\(statistics.changedCells) cells", color: Theme.changed, systemImage: "square.grid.3x3")
@@ -173,20 +173,20 @@ struct TableCompareView: View {
 
     private var settings: some View {
         Menu {
-            Section("Match Rows By") {
-                Toggle("Line Order", isOn: Binding(get: { model.keyNames.isEmpty }, set: { if $0 { model.keyNames = [] } }))
+            Section("Match rows by") {
+                Toggle("Line order", isOn: Binding(get: { model.keyNames.isEmpty }, set: { if $0 { model.keyNames = [] } }))
                 ForEach(sharedColumnNames, id: \.self) { name in
                     Toggle(name.isEmpty ? "(unnamed)" : name, isOn: Binding(get: { model.keyNames.contains(name) }, set: { _ in model.toggleKey(name) }))
                 }
             }
             Divider()
-            Toggle("First Row Is a Header", isOn: $model.hasHeader)
+            Toggle("First row is a header", isOn: $model.hasHeader)
             Picker("Delimiter", selection: $model.delimiter) {
                 ForEach(TableModel.Delimiter.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.inline)
         } label: {
-            Label(model.keyNames.isEmpty ? "Rows by Order" : "Key: " + model.keyNames.joined(separator: ", "), systemImage: "key")
+            Label(model.keyNames.isEmpty ? "Rows by order" : "Key: " + model.keyNames.joined(separator: ", "), systemImage: "key")
         }
         .menuStyle(.borderlessButton)
         .fixedSize()
@@ -279,7 +279,7 @@ private struct TableRowView: View {
         .padding(.vertical, 3)
         .background(background)
         .overlay(alignment: .leading) {
-            if isCurrent { Rectangle().fill(Theme.brand).frame(width: 3) }
+            if isCurrent { Rectangle().fill(Theme.accent).frame(width: 3) }
         }
         .overlay(alignment: .bottom) { Rectangle().fill(Theme.subtleFill).frame(height: 1) }
     }

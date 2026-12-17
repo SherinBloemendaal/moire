@@ -92,10 +92,10 @@ struct FolderOutline: NSViewRepresentable {
         var title: String {
             switch self {
             case .name: "Name"
-            case .leftSize: "Left Size"
-            case .leftDate: "Left Modified"
-            case .rightSize: "Right Size"
-            case .rightDate: "Right Modified"
+            case .leftSize: "Left size"
+            case .leftDate: "Left modified"
+            case .rightSize: "Right size"
+            case .rightDate: "Right modified"
             case .status: "Status"
             }
         }
@@ -199,7 +199,7 @@ struct FolderOutline: NSViewRepresentable {
                 let isFolder = left.kind == .directory || right.kind == .directory
                 let symbol = isFolder ? "folder.fill" : (left.kind == .symbolicLink || right.kind == .symbolicLink ? "link" : "doc.text")
                 cell.imageView?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
-                cell.imageView?.contentTintColor = isFolder ? NSColor(Theme.iris) : .secondaryLabelColor
+                cell.imageView?.contentTintColor = isFolder ? Palette.accent : .secondaryLabelColor
             case .leftSize:
                 text?.stringValue = size(left)
                 text?.textColor = .secondaryLabelColor
@@ -269,7 +269,7 @@ struct FolderOutline: NSViewRepresentable {
             case .different: (changedLines.map { $0 == 1 ? "1 line" : "\($0) lines" } ?? "Different", Theme.changed)
             case .leftOnly: ("Left only", Theme.removed)
             case .rightOnly: ("Right only", Theme.added)
-            case .pending: ("Comparing…", Theme.iris)
+            case .pending: ("Comparing…", Theme.accent)
             case .unreadable: ("Unreadable", Theme.removed)
             }
         }
@@ -323,7 +323,7 @@ struct FolderOutline: NSViewRepresentable {
 
             if items.count == 1, !tree.isDirectory(items[0]) {
                 let local = SideID.allCases.allSatisfy { !exists(items[0], $0) || isLocal($0) }
-                add(local ? "Compare Files" : "Compare Files (downloads a read-only copy)", .open(items[0]))
+                add(local ? "Compare files" : "Compare Files (downloads a read-only copy)", .open(items[0]))
                 menu.addItem(.separator())
             }
             add("Sync…", .sync(items), enabled: isLocal(.left) && isLocal(.right))

@@ -173,13 +173,13 @@ struct RecentSessionsMenu: View {
     let state: AppState
 
     var body: some View {
-        Menu("Open Recent Comparison") {
+        Menu("Open recent comparison") {
             ForEach(state.recents.sessions) { session in
                 Button("\(session.title)  (\(session.subtitle))") { state.restore(session) }
             }
             if !state.recents.sessions.isEmpty {
                 Divider()
-                Button("Clear Menu") { state.recents.clear() }
+                Button("Clear menu") { state.recents.clear() }
             }
         }
         .disabled(state.recents.sessions.isEmpty)
