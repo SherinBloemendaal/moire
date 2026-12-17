@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "Moire",
-    platforms: [.macOS(.v15)],
+    platforms: [.macOS(.v26)],
     products: [
         .executable(name: "Moire", targets: ["Moire"]),
         .library(name: "MoireKit", targets: ["MoireKit"]),

@@ -442,7 +442,7 @@ print_logo
 
 [ "$(uname -s)" = "Darwin" ] || die "Moire is a macOS app"
 macos_version="$(sw_vers -productVersion)"
-[ "${macos_version%%.*}" -ge 15 ] || die "Moire needs macOS 15 or later (this Mac runs ${macos_version})"
+[ "${macos_version%%.*}" -ge 26 ] || die "Moire needs macOS 26 or later (this Mac runs ${macos_version})"
 
 version="$(resolve_version "${1:-}")"
 asset="Moire.zip"

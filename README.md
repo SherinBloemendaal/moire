@@ -11,7 +11,7 @@
 <a href="https://github.com/SherinBloemendaal/moire/releases/latest"><img src="https://img.shields.io/github/v/release/SherinBloemendaal/moire?style=flat-square&color=7C5CFF" alt="Latest release"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg?style=flat-square" alt="License: MIT"></a>
 <img src="https://img.shields.io/badge/swift-6.2%2B-F05138.svg?style=flat-square" alt="Swift 6.2+">
-<img src="https://img.shields.io/badge/platform-macOS%2015%2B-555555.svg?style=flat-square" alt="macOS 15+">
+<img src="https://img.shields.io/badge/platform-macOS%2026%2B-555555.svg?style=flat-square" alt="macOS 26+">
 
 **Moire** is a native macOS app for comparing text, files and folders, and for merging them.<br>
 Repo: [github.com/SherinBloemendaal/moire](https://github.com/SherinBloemendaal/moire)
@@ -57,7 +57,7 @@ The script downloads `Moire.zip` from the GitHub release, checks it against `SHA
 
 ### Download
 
-Download `Moire-<version>.dmg` from the [latest release](https://github.com/SherinBloemendaal/moire/releases/latest), open it, and drag Moire onto the Applications folder. It is signed with a Developer ID and notarized by Apple, so it opens without a warning. It runs on Apple Silicon and Intel Macs with macOS 15 or later.
+Download `Moire-<version>.dmg` from the [latest release](https://github.com/SherinBloemendaal/moire/releases/latest), open it, and drag Moire onto the Applications folder. It is signed with a Developer ID and notarized by Apple, so it opens without a warning. It runs on Apple Silicon and Intel Macs with macOS 26 or later.
 
 <details>
 <summary><b>Other downloads</b></summary>
@@ -235,7 +235,7 @@ Everything below is done. Ideas for what comes next are welcome as issues.
 
 ## 🔨 Building
 
-Requires macOS 15 or later and Xcode 26 (Swift 6.2 or later). There are no dependencies.
+Requires macOS 26 or later and Xcode 26 (Swift 6.2 or later). There are no dependencies.
 
 ```bash
 ./build-app.sh               # build/Moire.app for this Mac, with the moire command inside
